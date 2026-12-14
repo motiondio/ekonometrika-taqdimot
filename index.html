@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amaliy ekonometrik modellar · Ekonometrika mustaqil ish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#111418;--ink:#F2EFE8;--soft:#A9A79F;--line:rgba(242,239,232,.16);--am:#FFB020;--mt:#5EEAD4;--rs:#FB7185;--card:rgba(22,26,32,.9);--ser:'Fraunces',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 'IBM Plex Sans',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block}
+#bgeq{position:fixed;right:max(3vw,16px);bottom:70px;font:400 12px var(--mono);color:var(--soft);opacity:.7;z-index:1;pointer-events:none}
+h1,h2,h3{font-family:var(--ser);font-weight:600;margin:0;line-height:1.1;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.2vw,76px);font-weight:700}
+h2{font-size:clamp(26px,3.3vw,46px)}
+h3{font-size:clamp(17px,1.5vw,22px)}
+p{margin:0}
+sub{font-size:.7em;line-height:0}
+.ov{text-decoration:overline}
+.m{font-family:var(--mono)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--mt);outline-offset:3px}
+/* tepa panel */
+.top{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:14px;padding:0 max(3vw,16px);z-index:5}
+.lg{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--am);color:var(--am);display:grid;place-items:center;font:500 16px var(--mono);flex:none}
+.t{font:500 12px var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.ts{flex:1;height:30px;position:relative;margin:0 8px}
+.ts svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ts i{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--am);box-shadow:0 0 0 4px rgba(255,176,32,.2);transition:left .5s,top .5s}
+.cnt{font:500 13px var(--mono);color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ib{min-width:40px;height:36px;border-radius:6px;border:1px solid var(--line);background:rgba(22,26,32,.7);display:grid;place-items:center;padding:0 12px;font:500 13px var(--mono);transition:border-color .25s,color .25s}
+.ib:hover{border-color:var(--am);color:var(--am)}
+.ib[aria-pressed=true]{background:var(--am);color:#111418;border-color:var(--am)}
+.ib svg{width:18px;height:18px}
+.chain{position:fixed;top:50px;left:max(3vw,16px);right:max(3vw,16px);display:flex;gap:7px;align-items:center;font:500 12px var(--mono);color:#7d7b75;z-index:5;white-space:nowrap;overflow:hidden}
+.chain b{font-weight:500;transition:color .3s}
+.chain b.on{color:var(--am);border-bottom:1.5px solid var(--am)}
+/* slaydlar */
+.s{position:fixed;top:88px;bottom:64px;left:0;right:0;padding:4px max(5vw,20px);display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.8vh,20px);overflow-y:auto;opacity:0;visibility:hidden;transform:translateY(28px);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1),visibility .45s;z-index:2;scrollbar-width:thin}
+.s.on{opacity:1;visibility:visible;transform:none}
+.s.out{transform:translateY(-28px)}
+.s>*{max-width:1180px;width:100%;margin-inline:auto}
+.s.on .r{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+.k{font:500 12px var(--mono);color:var(--am);text-transform:uppercase;letter-spacing:.1em}
+.k::before{content:'§ '}
+.lead{font-size:clamp(16px,1.5vw,21px);color:var(--soft)}
+.hl{color:var(--am)}
+.hint{color:var(--soft);font:400 12px var(--mono)}
+.grid{display:grid;gap:clamp(10px,1.2vw,16px);grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;margin:0}
+.fig figcaption,.cap{font:400 12px/1.4 var(--mono);color:var(--soft)}
+.fig figcaption b,.cap b{color:var(--ink);font-weight:500}
+.fig p{color:var(--soft);font-size:15px}
+.fig svg.ico{width:100%;height:46px}
+/* titul */
+.meta{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));border-top:1px solid var(--line);padding-top:14px}
+.meta span{display:block;font:500 11px var(--mono);color:var(--am);text-transform:uppercase;letter-spacing:.1em}
+.meta b{font-weight:500;font-size:17px}
+/* reja */
+.plan{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.plan button{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card);text-align:left;font-size:clamp(15px,1.4vw,19px);font-weight:500;transition:border-color .25s,transform .25s}
+.plan button:hover{border-color:var(--am);transform:translateX(4px)}
+.plan i{font:500 15px var(--mono);font-style:normal;color:#111418;background:var(--am);width:34px;height:34px;display:grid;place-items:center;border-radius:2px;flex:none}
+/* zanjir (3) */
+.chn{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.node{position:relative;display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);text-align:left;font-weight:500;transition:border-color .25s,background .25s}
+.node b{font:500 12px var(--mono);color:var(--am)}
+.node:not(:last-child)::after{content:'→';position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--soft);font-family:var(--mono)}
+.node[aria-pressed=true]{border-color:var(--am);background:rgba(255,176,32,.1)}
+.sol{border:1px solid var(--line);border-left:3px solid var(--am);border-radius:4px;background:var(--card);padding:14px 18px;display:grid;gap:6px;align-content:start}
+.sol .bodyx{display:grid;gap:6px;animation:pop .35s both}
+.sol h3{font-size:clamp(18px,1.8vw,26px)}
+.sol .lb{font:500 11px var(--mono);color:var(--mt);text-transform:uppercase;letter-spacing:.1em}
+.sol p{font-size:clamp(15px,1.3vw,18px)}
+/* model (4) */
+.fm{font:500 clamp(24px,3.6vw,50px)/1.2 var(--mono);display:flex;gap:.45em;align-items:center;flex-wrap:wrap;justify-content:center;padding:6px 0}
+.tok{font:inherit;color:var(--ink);background:none;border:0;border-bottom:2px dashed var(--soft);padding:0 .12em;transition:color .25s,border-color .25s}
+.tok:hover{color:var(--am)}
+.tok[aria-pressed=true]{color:var(--am);border-bottom:2px solid var(--am)}
+.two{display:grid;gap:clamp(10px,1.4vw,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+/* taxminlar (5) */
+.who{text-align:left;cursor:pointer;gap:6px}
+.who .no{font:500 11px var(--mono);color:var(--am);text-transform:uppercase;letter-spacing:.08em}
+.who .fo{font:500 14px var(--mono);color:var(--mt)}
+.who .more{display:none;border-top:1px solid var(--line);padding-top:8px;font-size:14px;color:var(--ink)}
+.who.open{border-color:var(--am)}
+.who.open .more{display:block;animation:pop .3s both}
+.who .tap{font:400 11px var(--mono);color:var(--soft)}
+.who.open .tap{display:none}
+.lk{font:500 12px var(--mono);color:var(--mt);border:1px solid var(--mt);border-radius:3px;padding:5px 10px;background:none;white-space:nowrap}
+.lk:hover{background:var(--mt);color:#111418}
+/* EKKU (6) */
+.ch{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(10px,1.4vw,18px);align-items:stretch}
+#plot{width:100%;height:min(41vh,350px);display:block;touch-action:none}
+#plot .pt{cursor:grab}
+#plot .pt:active{cursor:grabbing}
+#plot .pt circle.v{fill:var(--am);stroke:#111418;stroke-width:2;transition:r .15s}
+#plot .pt:hover circle.v,#plot .pt:focus-visible circle.v{r:9}
+#plot text{font:400 11px var(--mono);fill:var(--soft)}
+.mt{height:6px;background:rgba(242,239,232,.1);border-radius:3px;overflow:hidden}
+.mt i{display:block;height:100%;background:var(--mt);width:0;transition:width .2s}
+.mt.e i{background:var(--rs)}
+.eqn{font:500 clamp(20px,2.2vw,30px) var(--mono);color:var(--am)}
+.fx{font:400 14px/1.6 var(--mono);color:var(--ink)}
+.fx span{color:var(--mt)}
+.bt{display:flex;gap:8px;flex-wrap:wrap}
+/* jadval */
+table.reg{border-collapse:collapse;width:100%;font:400 clamp(13px,1.2vw,16px) var(--mono);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.reg th{font-weight:500;color:var(--soft);text-align:right;padding:8px 14px;border-bottom:1px solid var(--line)}
+.reg th:first-child,.reg td:first-child{text-align:left}
+.reg td{text-align:right;padding:8px 14px;transition:background .3s,color .3s}
+.reg tfoot td{border-top:1px solid var(--line);color:var(--soft)}
+.reg td.h{background:rgba(255,176,32,.18);color:var(--ink)}
+.tabs{display:inline-flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--card);font:500 13px var(--mono);transition:border-color .25s,background .25s}
+.tabs button[aria-pressed=true]{border-color:var(--am);background:rgba(255,176,32,.14);color:var(--am)}
+.big{font:600 clamp(38px,5vw,72px) var(--mono);color:var(--mt);line-height:1;font-variant-numeric:tabular-nums}
+/* hisob (8) */
+.calc{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(10px,1.4vw,18px);align-items:start}
+table.c{border-collapse:collapse;width:100%;font:400 clamp(12px,1.05vw,14px) var(--mono);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.c th{font-weight:500;color:var(--soft);padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.c td{padding:3px 8px;text-align:right}
+.c tr.sm td{border-top:1px solid var(--line);color:var(--am);font-weight:500}
+.steps{display:grid;gap:6px;font:400 clamp(12px,1.05vw,14px)/1.45 var(--mono)}
+.steps div{padding:6px 10px;border-left:2px solid var(--mt);background:rgba(94,234,212,.06)}
+.steps b{color:var(--am);font-weight:500}
+/* O'zbekiston (9) */
+.blank{color:var(--rs);font-family:var(--mono)}
+.d9{display:grid;gap:clamp(10px,1.2vw,16px);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:stretch}
+table.t9{border-collapse:collapse;width:100%;font:400 14px var(--mono)}
+.t9 th{font-weight:500;color:var(--soft);padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.t9 td{padding:6px 8px;border-bottom:1px dashed var(--line)}
+/* muammolar (10) */
+.pb{display:grid;gap:8px;align-content:start}
+.pb button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);font-weight:500;font-size:15px;transition:border-color .25s,background .25s}
+.pb button i{font:500 12px var(--mono);font-style:normal;color:var(--rs)}
+.pb button[aria-pressed=true]{border-color:var(--rs);background:rgba(251,113,133,.1)}
+.flow{display:grid;gap:0}
+.flow>div{padding:10px 16px;border:1px solid var(--line);background:var(--card)}
+.flow>div+div{border-top:0;position:relative}
+.flow>div+div::before{content:'↓';position:absolute;left:50%;top:-11px;width:22px;height:22px;margin-left:-11px;background:var(--bg);border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font:400 12px var(--mono);color:var(--soft);z-index:1}
+.flow .a{border-left:3px solid var(--rs)}.flow .b{border-left:3px solid var(--am)}.flow .c{border-left:3px solid var(--mt)}
+.flow small{display:block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--soft)}
+.flow .bodyx{animation:pop .35s both}
+/* xulosa, manba */
+.cl{display:grid}
+.cl div{display:grid;grid-template-columns:3em minmax(0,1fr);gap:14px;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
+.cl b{font:500 28px var(--mono);color:var(--am)}
+.cl p{font-family:var(--ser);font-weight:500;font-size:clamp(18px,2vw,27px);line-height:1.25}
+.src{font:400 12px var(--mono);color:var(--mt);white-space:nowrap}
+.refs{display:grid;gap:10px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));font-size:16px;color:var(--soft)}
+.refs p{border-top:1px solid var(--line);padding-top:10px}
+.refs b{color:var(--ink);font-weight:500}
+.thx{font:600 clamp(36px,6vw,88px)/1.05 var(--ser)}
+/* savolli o'tish */
+.nx{display:flex;align-items:center;gap:14px;width:auto;margin-inline:auto 0;align-self:flex-end;padding:7px 8px 7px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card);text-align:left;font-size:14px;max-width:min(560px,100%);transition:border-color .25s,transform .25s}
+.nx:hover{border-color:var(--am);transform:translateX(4px)}
+.nx small{display:block;font:500 10px var(--mono);color:var(--am);text-transform:uppercase;letter-spacing:.1em}
+.nx span{line-height:1.3}
+.nx b{width:32px;height:32px;border-radius:2px;background:var(--am);color:#111418;display:grid;place-items:center;flex:none;font:500 16px var(--mono)}
+/* pastki boshqaruv */
+.ctrl{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;z-index:5}
+.dots{display:flex;gap:6px;overflow:hidden}
+.dots button{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid var(--soft);background:none;transition:width .3s,background .3s,border-color .3s;position:relative}
+.dots button::after{content:'';position:absolute;inset:-14px -2px}
+.dots button[aria-current=true]{width:26px;border-radius:5px;background:var(--am);border-color:var(--am)}
+#notes{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);width:min(900px,calc(100% - 32px));max-height:36vh;overflow:auto;padding:14px 18px;border:1px solid var(--line);border-radius:4px;background:#1b2027;z-index:6;display:none;font-size:15px}
+#notes.on{display:block}
+#notes span{display:block;font:500 11px var(--mono);color:var(--am);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+#notes i{display:block;margin-top:8px;color:var(--mt)}
+.pmp,.prt{display:none}
+@media(max-width:700px){.t,.dots,.chain{display:none}.chn{grid-template-columns:repeat(3,1fr)}.node:not(:last-child)::after{display:none}.ch,.calc{grid-template-columns:1fr}}
+/* chop etish */
+@page{size:1280px 720px;margin:0}
+@media print{
+html,body{height:auto;overflow:visible;background:var(--bg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#bg,#bgeq,.top,.chain,.ctrl,#notes,.nx,.hint,.scr,.ib,.tabs,.lk,.bt,.tap{display:none!important}
+*,*::before,*::after{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}
+.s{position:relative;inset:auto;width:1280px;height:720px;opacity:1;visibility:visible;transform:none;overflow:hidden;break-after:page;page-break-after:always;padding:44px 70px;gap:16px;background:linear-gradient(rgba(242,239,232,.045) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(242,239,232,.045) 1px,transparent 1px) 0 0/40px 40px,var(--bg)}
+.s:last-of-type{break-after:auto;page-break-after:auto}
+.s::after{content:attr(data-n);position:absolute;right:30px;bottom:18px;font:400 12px var(--mono);color:var(--soft)}
+.s.out{transform:none}
+.s:nth-of-type(3),.s:nth-of-type(4){justify-content:flex-start;padding-top:36px}
+.s:nth-of-type(3)>*,.s:nth-of-type(4)>*{zoom:.82;width:calc(100%/.82);align-self:flex-start;margin-left:0;margin-right:0}
+.who .more{display:block}
+#rl{display:inline!important}
+.tok{border-bottom:2px solid var(--am)}
+.pmp{display:grid;gap:10px;grid-template-columns:1fr 1fr 1fr}
+.pmp div{padding:10px 14px;border:1px solid var(--line);background:var(--card)}
+.pmp b{color:var(--am);display:block;font-weight:500}.pmp span{color:var(--ink);font-size:14px}
+.prt{display:block}
+.reg td.h{background:none;color:inherit}
+.sol .bodyx,.flow .bodyx{animation:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="bgeq" aria-hidden="true"></div>
+<header class="top">
+<span class="lg" aria-hidden="true">ε</span>
+<p class="t">Ekonometrika · Mustaqil ish</p>
+<div class="ts" id="ts" aria-hidden="true"></div>
+<span class="cnt" id="cnt">1 / 13</span>
+<button class="ib" id="nb" aria-pressed="false" title="Gapirish matni (N)">Matn</button>
+<button class="ib" id="fb" title="To‘liq ekran (F)" aria-label="To‘liq ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+</header>
+<div class="chain" id="chain" aria-label="Ish zanjiri"></div>
+
+<main id="deck">
+
+<!-- 1 -->
+<section class="s" data-stage="" data-note="Assalomu alaykum, hurmatli ustoz va kursdoshlar! Men Shahzod Raxmatullayev, MEN-S-24-1 guruh talabasiman. Mening mavzuim — amaliy ekonometrik modellar. Oddiy qilib aytganda, bu iqtisodiy bog‘liqlikni raqam bilan o‘lchash usuli. Masalan: reklamaga ko‘proq pul sarflasak, sotuv qancha oshadi?" data-tr="Buni raqamga aylantirish uchun nimalarni bilish kerak? Avval reja.">
+<p class="k r">Ekonometrika fanidan mustaqil ish</p>
+<h1 class="r" style="--i:1">Amaliy ekonometrik <span class="hl">modellar</span></h1>
+<p class="lead r" style="--i:2">Iqtisodiy bog‘liqlikni raqamlar bilan o‘lchash</p>
+<div class="meta r" style="--i:3">
+<p><span>OTM</span><b>Afrasiab University</b></p>
+<p><span>Bajardi</span><b>Shahzod Raxmatullayev, MEN-S-24-1</b></p>
+<p><span>Qabul qildi</span><b>Yuldasheva Nihola</b></p>
+</div>
+<p class="hint r scr" style="--i:4">Fondagi nuqtani sichqoncha bilan torting · bo‘sh joyni bosing: yangi nuqta qo‘shiladi · → bilan davom eting</p>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Buni raqamga aylantirish uchun nimalarni bilish kerak? Reja</span><b>→</b></button>
+</section>
+
+<!-- 2 -->
+<section class="s" data-stage="" data-note="Taqdimotim oltita qismdan iborat. Avval asosiy tushunchalar, keyin model va uning shartlari. So‘ng modelni baholash usulini ko‘ramiz va natijani qanday o‘qishni o‘rganamiz. Keyin bitta to‘liq misol, O‘zbekiston misoli, oxirida muammolar va xulosa." data-tr="Boshlaymiz: ekonometrikada ish qaysi zanjir bo‘yicha boradi?">
+<p class="k r">Reja</p>
+<h2 class="r" style="--i:1">Bugun nimani ko‘ramiz</h2>
+<div class="plan r" style="--i:2">
+<button data-go="2"><i>1</i>Asosiy tushunchalar</button>
+<button data-go="3"><i>2</i>Model va uning taxminlari</button>
+<button data-go="5"><i>3</i>Baholash: eng kichik kvadratlar</button>
+<button data-go="6"><i>4</i>Natijani talqin qilish</button>
+<button data-go="7"><i>5</i>Misollar: shartli va O‘zbekiston</button>
+<button data-go="9"><i>6</i>Muammolar, takliflar va xulosa</button>
+</div>
+<p class="hint r scr" style="--i:3">Bandni bossangiz, o‘sha qismga o‘tadi</p>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Boshlaymiz: ekonometrikada ish qaysi zanjir bo‘yicha boradi?</span><b>→</b></button>
+</section>
+
+<!-- 3 -->
+<section class="s" data-stage="0" data-note="Ekonometrikada ish oltita qadamdan iborat. Nazariyadan boshlaymiz: masalan, daromad oshsa, xarajat ham oshadi. Keyin shuni formulaga aylantiramiz — bu model. So‘ng ma’lumot yig‘amiz. Keyin formuladagi sonlarni hisoblaymiz, ya’ni baholaymiz. Undan so‘ng tekshiramiz va oxirida natijani iqtisodiy tilda tushuntiramiz. Ma’lumot uch xil bo‘ladi: bir paytdagi ko‘p obyekt, bitta obyektning ko‘p yillik qatori yoki ikkalasi birga — panel." data-tr="Zanjirning ikkinchi halqasi: modelni qanday yozamiz?">
+<p class="k r">Asosiy tushunchalar</p>
+<h2 class="r" style="--i:1">Ish zanjiri: nazariyadan talqingacha</h2>
+<div class="chn r" style="--i:2" id="chn"></div>
+<div class="sol r scr" style="--i:3" id="chd" aria-live="polite"></div>
+<div class="pmp prt" id="chp" style="grid-template-columns:repeat(3,1fr)"></div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr)">
+<figure class="fig r" style="--i:4"><svg class="ico" viewBox="0 0 120 46" aria-label="Fazoviy ma’lumot: bir paytda ko‘p obyekt"><g fill="#F2EFE8">
+<circle cx="60" cy="6" r="3.2"/><circle cx="60" cy="15" r="3.2"/><circle cx="60" cy="24" r="3.2"/><circle cx="60" cy="33" r="3.2"/><circle cx="60" cy="42" r="3.2"/></g></svg><figcaption><b>1-rasm.</b> Fazoviy ma’lumot: bir paytda ko‘p obyekt (masalan, korxonalar, bitta yil)</figcaption></figure>
+<figure class="fig r" style="--i:5"><svg class="ico" viewBox="0 0 120 46" aria-label="Vaqtli qator: bitta obyekt, ko‘p davr"><polyline points="10,38 35,30 60,32 85,18 110,10" fill="none" stroke="#5EEAD4" stroke-width="1.5"/><g fill="#F2EFE8"><circle cx="10" cy="38" r="3.2"/><circle cx="35" cy="30" r="3.2"/><circle cx="60" cy="32" r="3.2"/><circle cx="85" cy="18" r="3.2"/><circle cx="110" cy="10" r="3.2"/></g></svg><figcaption><b>2-rasm.</b> Vaqtli qator: bitta obyekt, ko‘p davr (masalan, yillik daromad)</figcaption></figure>
+<figure class="fig r" style="--i:6"><svg class="ico" viewBox="0 0 120 46" aria-label="Panel: ko‘p obyekt, ko‘p davr"><g fill="#F2EFE8"><circle cx="20" cy="8" r="3"/><circle cx="45" cy="8" r="3"/><circle cx="70" cy="8" r="3"/><circle cx="95" cy="8" r="3"/><circle cx="20" cy="23" r="3"/><circle cx="45" cy="23" r="3"/><circle cx="70" cy="23" r="3"/><circle cx="95" cy="23" r="3"/><circle cx="20" cy="38" r="3"/><circle cx="45" cy="38" r="3"/><circle cx="70" cy="38" r="3"/><circle cx="95" cy="38" r="3"/></g></svg><figcaption><b>3-rasm.</b> Panel: ko‘p obyekt va ko‘p davr birga</figcaption></figure>
+</div>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Zanjirning ikkinchi halqasi: modelni qanday yozamiz?</span><b>→</b></button>
+</section>
+
+<!-- 4 -->
+<section class="s" data-stage="1" data-note="Eng oddiy model shunday: y teng beta nol qo‘shuv beta bir karra x qo‘shuv epsilon. y — bizni qiziqtirgan natija, masalan sotuv. x — unga ta’sir qiladigan omil, masalan reklama. Beta nol — reklama nolga teng bo‘lgandagi sotuv. Beta bir — reklama bir birlikka oshsa, sotuv o‘rtacha qancha oshishi. Epsilon — hisobga olinmagan hamma narsa. Haqiqiy betalarni biz bilmaymiz, ularni ma’lumotdan topilgan bahosi bilan almashtiramiz." data-tr="Lekin bu baho qachon ishonchli? Model qanday shartlarga tayanadi?">
+<p class="k r">Model</p>
+<h2 class="r" style="--i:1">Bitta tenglama, besh belgi</h2>
+<figure class="fig r" style="--i:2"><div class="fm" id="fm"><button class="tok" data-k="y" aria-pressed="true">y</button><span>=</span><button class="tok" data-k="b0" aria-pressed="false">β<sub>0</sub></button><span>+</span><button class="tok" data-k="b1" aria-pressed="false">β<sub>1</sub></button><span>·</span><button class="tok" data-k="x" aria-pressed="false">x</button><span>+</span><button class="tok" data-k="e" aria-pressed="false">ε</button></div><figcaption><b>4-rasm.</b> Juft chiziqli regressiya modeli. Belgini bossangiz, ma’nosi chiqadi</figcaption></figure>
+<div class="two r" style="--i:3">
+<div class="sol scr" id="tkd" aria-live="polite"></div>
+<div class="fig"><p class="lb m" style="color:var(--mt);font-size:11px;text-transform:uppercase;letter-spacing:.1em">Haqiqiy son va uning bahosi</p><p>β<sub>0</sub>, β<sub>1</sub> — haqiqiy sonlar, biz ularni bilmaymiz. Ma’lumotdan ularning bahosi <b class="m">b<sub>0</sub>, b<sub>1</sub></b> topiladi:</p><p class="eqn">ŷ = b<sub>0</sub> + b<sub>1</sub>x</p></div>
+</div>
+<div class="pmp prt" id="tkp" style="grid-template-columns:repeat(5,1fr)"></div>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Bu baho qachon ishonchli? Model qanday shartlarga tayanadi?</span><b>→</b></button>
+</section>
+
+<!-- 5 -->
+<section class="s" data-stage="1,4" data-note="Baho ishonchli bo‘lishi uchun beshta shart bajarilishi kerak. Birinchi — bog‘liqlik chiziqli. Ikkinchi — xato o‘rtacha nolga teng. Uchinchi — xatoning tarqoqligi hamma kuzatuvda bir xil. To‘rtinchi — xatolar bir-biriga bog‘liq emas. Beshinchi — omillar o‘zaro mukammal bog‘lanmagan. Gauss–Markov teoremasiga ko‘ra, shular bajarilsa, eng kichik kvadratlar usuli eng yaxshi baho beradi. Buzilsa nima bo‘lishini 10-slaydda ko‘ramiz." data-tr="Shartlar tayyor. Endi β₀ va β₁ ni qanday topamiz?">
+<p class="k r">Model taxminlari</p>
+<h2 class="r" style="--i:1">Baho ishonchli bo‘lishi uchun besh shart</h2>
+<div class="grid" id="as" style="grid-template-columns:repeat(5,1fr)">
+<button class="fig who r" style="--i:2"><span class="no">1-taxmin</span><h3>Chiziqlilik</h3><span class="fo">y = β<sub>0</sub> + β<sub>1</sub>x + ε</span><span class="tap">Ochish →</span><span class="more">Bog‘liqlik to‘g‘ri chiziq ko‘rinishida deb olinadi.</span></button>
+<button class="fig who r" style="--i:3"><span class="no">2-taxmin</span><h3>Xato o‘rtacha nol</h3><span class="fo">E(ε) = 0</span><span class="tap">Ochish →</span><span class="more">Xatolar ba’zan musbat, ba’zan manfiy, o‘rtacha nolga teng. Muhim omil tushib qolsa, buziladi.</span></button>
+<button class="fig who r" style="--i:4"><span class="no">3-taxmin</span><h3>Bir xil tarqoqlik</h3><span class="fo">Var(ε) = σ²</span><span class="tap">Ochish →</span><span class="more">x ning kichik va katta qiymatlarida xato tarqoqligi bir xil. Buzilsa: geteroskedastiklik.</span></button>
+<button class="fig who r" style="--i:5"><span class="no">4-taxmin</span><h3>Xatolar bog‘liq emas</h3><span class="fo">Cov(ε<sub>i</sub>, ε<sub>j</sub>) = 0</span><span class="tap">Ochish →</span><span class="more">Bugungi xato ertangi xatoga ta’sir qilmaydi. Vaqtli qatorda ko‘pincha buziladi.</span></button>
+<button class="fig who r" style="--i:6"><span class="no">5-taxmin</span><h3>Omillar mustaqil</h3><span class="fo">kollinearlik yo‘q</span><span class="tap">Ochish →</span><span class="more">Ko‘p omilli modelda bir omil boshqasining aniq nusxasi bo‘lmasligi kerak.</span></button>
+</div>
+<div class="fig r" style="--i:7"><p><b class="hl">Gauss–Markov teoremasi:</b> 1–5 shartlar bajarilsa, eng kichik kvadratlar usuli baholari eng yaxshi chiziqli siljimagan baholar (BLUE) bo‘ladi. t va F testlar uchun ε ni normal taqsimlangan deb olamiz.</p></div>
+<div class="r scr" style="--i:8;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="ib" id="allt">Hammasini ochish</button><button class="lk" data-go="9">Buzilsa nima bo‘ladi? → 10-slayd</button></div>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Shartlar tayyor. Endi β<sub>0</sub> va β<sub>1</sub> ni qanday topamiz?</span><b>→</b></button>
+</section>
+
+<!-- 6 -->
+<section class="s" data-stage="3" data-note="Usul sodda: nuqtalar orasidan shunday chiziq o‘tkazamizki, nuqtadan chiziqqacha bo‘lgan masofalar — qoldiqlar — kvadratlarining yig‘indisi eng kichik bo‘lsin. Shuning uchun u eng kichik kvadratlar usuli deyiladi. Nuqtani suring: yuqoriga tortsam, chiziq ham siljiydi, R kvadrat esa pasayadi. Qoldiqlarni yoqsangiz, har bir nuqtaning xatosi ko‘rinadi." data-tr="Chiziq topildi. Lekin bu raqamlar nimani bildiradi?">
+<p class="k r">Baholash · eng kichik kvadratlar usuli (EKKU)</p>
+<h2 class="r" style="--i:1">Nuqtalarga eng yaqin chiziq</h2>
+<div class="ch r" style="--i:2">
+<figure class="fig"><svg id="plot" viewBox="0 0 600 380" role="img" aria-label="Nuqtalar va regressiya chizig‘i. Nuqtalarni sudrab bo‘ladi"></svg><figcaption><b>5-rasm.</b> Shartli misol: reklama (x, mln so‘m) va sotuv (y, mln so‘m). <span class="scr">Nuqtani sudrang yoki strelkalar bilan suring</span></figcaption></figure>
+<div class="fig" aria-live="polite">
+<p class="m" style="font-size:11px;color:var(--mt);text-transform:uppercase;letter-spacing:.1em">Chiziq tenglamasi</p>
+<p class="eqn" id="eq">ŷ = 8,00 + 3,00x</p>
+<p class="fx">b<sub>1</sub> = <span>Σ(x − <span class="ov">x</span>)(y − <span class="ov">y</span>)</span> / <span>Σ(x − <span class="ov">x</span>)²</span><br>b<sub>0</sub> = <span class="ov">y</span> − b<sub>1</sub><span class="ov">x</span></p>
+<p class="fx">R² = <b id="r2v" style="color:var(--mt)">0,969</b></p><div class="mt"><i id="r2b"></i></div>
+<p class="fx">Σe² = <b id="sev" style="color:var(--rs)">12,00</b> <span style="color:var(--soft)">(eng kichik)</span></p><div class="mt e"><i id="seb"></i></div>
+<div class="bt scr"><button class="ib" id="rt" aria-pressed="false">Qoldiqlar</button><button class="ib" id="rs">Boshlang‘ich holat</button></div>
+</div>
+</div>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Chiziq topildi. Bu raqamlar nimani bildiradi?</span><b>→</b></button>
+</section>
+
+<!-- 7 -->
+<section class="s" data-stage="4,5" data-note="Natijani uch narsaga qarab o‘qiymiz. Birinchi — koeffitsiyent: reklama bir million so‘mga oshsa, sotuv o‘rtacha uch million so‘mga oshadi. Ikkinchi — R kvadrat: u sotuv o‘zgarishining qancha qismini reklama tushuntirishini ko‘rsatadi, bizda 96,9 foiz. Uchinchi — ahamiyatlilik: t qiymati kritik 2,447 dan katta bo‘lsa, natija tasodif emas." data-tr="Bu raqamlar qayerdan chiqdi? Qo‘lda hisoblab ko‘ramiz.">
+<p class="k r">Natijani talqin qilish</p>
+<h2 class="r" style="--i:1">Regressiya jadvalini o‘qish</h2>
+<figure class="fig r" style="--i:2"><table class="reg" id="rg"><thead><tr><th></th><th>Koeffitsiyent</th><th>Std. xato</th><th>t</th><th>p</th></tr></thead>
+<tbody><tr><td>Konstanta (b<sub>0</sub>)</td><td data-h="b">8,00</td><td>1,10</td><td data-h="s">7,26</td><td data-h="s">&lt; 0,001</td></tr>
+<tr><td>Reklama (b<sub>1</sub>)</td><td data-h="b">3,00</td><td>0,22</td><td data-h="s">13,75</td><td data-h="s">&lt; 0,001</td></tr></tbody>
+<tfoot><tr><td>n = 8</td><td data-h="r">R² = 0,969</td><td></td><td data-h="s">F = 189,0</td><td>σ̂ = 1,41</td></tr></tfoot></table><figcaption><b>1-jadval.</b> Shartli misol: y — sotuv, x — reklama (mln so‘m)</figcaption></figure>
+<div class="r scr" style="--i:3"><div class="tabs" id="tb"><button aria-pressed="true">Koeffitsiyent</button><button aria-pressed="false">R²</button><button aria-pressed="false">Ahamiyatlilik</button></div></div>
+<div class="sol r scr" style="--i:4" id="tbd" aria-live="polite"></div>
+<div class="pmp prt" id="tbp"></div>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Bu raqamlar qayerdan chiqdi? Qo‘lda hisoblab ko‘ramiz</span><b>→</b></button>
+</section>
+
+<!-- 8 -->
+<section class="s" data-stage="2,3,4,5" data-note="Sakkiz oylik shartli misol. O‘rtachalar: x — 4,5, y — 21,5. Ko‘paytmalar yig‘indisi 126, x bo‘yicha kvadratlar yig‘indisi 42. Beta bir — 126 bo‘lingan 42, ya’ni uch. Beta nol — 21,5 minus uch karra 4,5, ya’ni sakkiz. Demak, y shapka teng sakkiz qo‘shuv uch x. Qoldiqlar kvadratlari yig‘indisi 12, shuning uchun R kvadrat 0,969. Reklama to‘qqiz million bo‘lsa, sotuv taxminan 35 million so‘m." data-tr="Bu shartli misol edi. O‘zbekiston iqtisodiyotida-chi?">
+<p class="k r">To‘liq misol · shartli ma’lumot</p>
+<h2 class="r" style="--i:1">Qo‘lda hisoblab tekshiramiz</h2>
+<div class="calc r" style="--i:2">
+<figure class="fig"><table class="c" id="ct"></table><figcaption><b>2-jadval.</b> Shartli misol: 8 oy, x — reklama, y — sotuv (mln so‘m)</figcaption></figure>
+<div class="steps">
+<div><b>1.</b> <span class="ov">x</span> = 36 / 8 = 4,5 ; <span class="ov">y</span> = 172 / 8 = 21,5</div>
+<div><b>2.</b> b<sub>1</sub> = 126 / 42 = <b>3</b></div>
+<div><b>3.</b> b<sub>0</sub> = 21,5 − 3 · 4,5 = <b>8</b> → ŷ = 8 + 3x</div>
+<div><b>4.</b> Σe² = 12 ; σ̂² = 12 / 6 = 2</div>
+<div><b>5.</b> R² = 1 − 12 / 390 = <b>0,969</b></div>
+<div><b>6.</b> se(b<sub>1</sub>) = √(2/42) = 0,218 ; t = 3 / 0,218 = <b>13,75</b></div>
+<div><b>Prognoz:</b> x = 9 → ŷ = 8 + 3 · 9 = <b>35</b> mln so‘m</div>
+</div>
+</div>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Bu shartli misol edi. O‘zbekiston iqtisodiyotida-chi?</span><b>→</b></button>
+</section>
+
+<!-- 9 -->
+<section class="s" data-stage="0,1,2" data-note="Xuddi shu modelni O‘zbekiston uchun qo‘llash mumkin: uy xo‘jaliklari iste’moli daromadga qanday bog‘liq. Bu — Keyns iste’mol funksiyasi. Ma’lumotni rasmiy statistikadan olish kerak, men jadvalni hali to‘ldirmadim. Nazariya bo‘yicha beta bir nol bilan bir orasida bo‘lishi kerak: daromad oshsa, iste’mol oshadi, lekin daromadning hammasi emas." data-tr="Real ma’lumotda shartlar buzilsa nima bo‘ladi?">
+<p class="k r">O‘zbekiston iqtisodiyotidan misol</p>
+<h2 class="r" style="--i:1">Iste’mol va daromad bog‘liqligi</h2>
+<div class="d9 r" style="--i:2">
+<figure class="fig"><p class="m" style="font-size:11px;color:var(--mt);text-transform:uppercase;letter-spacing:.1em">Model (4-slayddagi bilan bir xil)</p><p class="eqn" style="font-size:clamp(16px,1.8vw,24px)">C<sub>t</sub> = β<sub>0</sub> + β<sub>1</sub>·Y<sub>t</sub> + ε<sub>t</sub></p><p>C — uy xo‘jaliklarining iste’mol xarajati, o‘lchov: <span class="blank">[____]</span></p><p>Y — ixtiyoridagi daromad, o‘lchov: <span class="blank">[____]</span></p><p>t — yillar: <span class="blank">[____]</span>–<span class="blank">[____]</span> (vaqtli qator)</p><figcaption><b>3-jadval.</b> Keyns iste’mol funksiyasi</figcaption></figure>
+<figure class="fig"><table class="t9"><thead><tr><th>Yil</th><th>Daromad (Y)</th><th>Iste’mol (C)</th></tr></thead><tbody><tr><td class="blank">[____]</td><td class="blank">[____]</td><td class="blank">[____]</td></tr><tr><td class="blank">[____]</td><td class="blank">[____]</td><td class="blank">[____]</td></tr><tr><td class="blank">[____]</td><td class="blank">[____]</td><td class="blank">[____]</td></tr><tr><td>…</td><td>…</td><td>…</td></tr></tbody></table><figcaption><b>Manba:</b> <span class="blank">[____]</span> (rasmiy statistika). Ma’lumot hali kiritilmagan</figcaption></figure>
+<figure class="fig"><p class="m" style="font-size:11px;color:var(--mt);text-transform:uppercase;letter-spacing:.1em">Nazariya bo‘yicha kutilgan natija</p><p class="eqn" style="font-size:clamp(18px,2vw,26px)">0 &lt; b<sub>1</sub> &lt; 1</p><p>b<sub>1</sub> — iste’molga chegaraviy moyillik: daromad 1 birlikka oshsa, iste’mol shuncha oshadi.</p><p>Natija: b<sub>1</sub> = <span class="blank">[____]</span>, R² = <span class="blank">[____]</span>, p = <span class="blank">[____]</span></p></figure>
+</div>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Real ma’lumotda shartlar buzilsa nima bo‘ladi?</span><b>→</b></button>
+</section>
+
+<!-- 10 -->
+<section class="s" data-stage="4" data-note="Real ma’lumotda shartlar ko‘pincha buziladi. Har bir buzilishning oqibati va davosi bor. Masalan, xatolarning tarqoqligi o‘zgarsa, standart xatolar noto‘g‘ri chiqadi, davosi — mustahkam standart xatolar. Omillar o‘zaro bog‘liq bo‘lsa, koeffitsiyentlar beqaror bo‘ladi, davosi — VIF bilan tekshirib, ortiqcha omilni olib tashlash." data-tr="Hammasini uch fikrga jamlaymiz.">
+<p class="k r">Muammolar va takliflar</p>
+<h2 class="r" style="--i:1"><span class="scr">Buzilgan taxminni bosing</span><span class="prt">Buzilgan taxmin → oqibat → davo</span></h2>
+<div class="ch r scr" style="--i:2;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)"><div class="pb" id="pb"></div><div class="flow" id="fl" aria-live="polite"></div></div>
+<div class="pmp prt" id="pp" style="grid-template-columns:1fr"></div>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Hammasini uch fikrga jamlaymiz</span><b>→</b></button>
+</section>
+
+<!-- 11 -->
+<section class="s" data-stage="" data-note="Uchta xulosa. Birinchi: model va eng kichik kvadratlar usuli bog‘liqlikni bitta aniq chiziqqa aylantiradi. Ikkinchi: natija faqat shartlar bajarilganda ishonchli. Uchinchi: raqam iqtisodiy ma’noga aylangandagina foydali — koeffitsiyent, R kvadrat va ahamiyatlilikni birga o‘qish kerak." data-tr="Bu fikrlar qaysi manbalarga tayanadi?">
+<p class="k r">Xulosa</p>
+<h2 class="r" style="--i:1">Uch asosiy fikr</h2>
+<div class="cl">
+<div class="r" style="--i:2"><b>1</b><p>Model va EKKU bog‘liqlikni bitta aniq chiziqqa aylantiradi. <span class="src">(4 va 6-slaydlar)</span></p></div>
+<div class="r" style="--i:4"><b>2</b><p>Natija faqat taxminlar bajarilganda ishonchli. <span class="src">(5 va 10-slaydlar)</span></p></div>
+<div class="r" style="--i:6"><b>3</b><p>Raqam iqtisodiy ma’noga aylansagina foydali: koeffitsiyent, R² va ahamiyatlilik birga o‘qiladi. <span class="src">(7, 8 va 9-slaydlar)</span></p></div>
+</div>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Bu fikrlar qaysi manbalarga tayanadi?</span><b>→</b></button>
+</section>
+
+<!-- 12 -->
+<section class="s" data-stage="" data-note="Ishni tayyorlashda Gujarati va Porter, Vuldrij hamda Stok va Uotson darsliklaridan foydalandim." data-tr="Shu bilan taqdimotimni yakunladim.">
+<p class="k r">Manbalar</p>
+<h2 class="r" style="--i:1">Foydalanilgan adabiyotlar</h2>
+<div class="refs r" style="--i:2">
+<p><b>Gujarati D. N., Porter D. C.</b> Basic Econometrics. 5th ed. — McGraw-Hill, 2009</p>
+<p><b>Wooldridge J. M.</b> Introductory Econometrics: A Modern Approach. 7th ed. — Cengage, 2019</p>
+<p><b>Stock J. H., Watson M. W.</b> Introduction to Econometrics. 4th ed. — Pearson, 2019</p>
+<p><b class="blank">[____]</b> — o‘zbek tilidagi ekonometrika darsligi (o‘qituvchi tavsiyasi)</p>
+<p><b class="blank">[____]</b> — 9-slayddagi ma’lumot manbasi</p>
+</div>
+<button class="nx r" data-nx style="--i:9"><span><small>Savol</small>Yakun</span><b>→</b></button>
+</section>
+
+<!-- 13 -->
+<section class="s" data-stage="" data-note="E’tiboringiz uchun rahmat. Savollaringiz bo‘lsa, javob berishga tayyorman." data-tr="">
+<p class="thx r">E’tiboringiz uchun <span class="hl">rahmat!</span></p>
+<p class="lead r" style="--i:1">Savollaringiz bo‘lsa, marhamat</p>
+<p class="hint r scr" style="--i:2">Bo‘sh joyni bossangiz, chiziq yangi nuqtaga moslashadi</p>
+</section>
+
+</main>
+
+<div id="notes" aria-live="polite"><span>Gapirish matni</span><p id="nt"></p><i id="ntr"></i></div>
+
+<nav class="ctrl" aria-label="Slaydlar">
+<button class="ib" id="pv" aria-label="Oldingi slayd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+<div class="dots" id="dots"></div>
+<button class="ib" id="nx" aria-label="Keyingi slayd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const S=$$('.s'),N=S.length;
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f=(v,d=2)=>{if(Math.abs(v)<Math.pow(10,-d)/2)v=0;return v.toFixed(d).replace('.',',').replace('-','−');};
+function ols(xs,ys){const n=xs.length;let mx=0,my=0;for(let i=0;i<n;i++){mx+=xs[i];my+=ys[i];}mx/=n;my/=n;let sxx=0,sxy=0,syy=0;
+ for(let i=0;i<n;i++){const dx=xs[i]-mx,dy=ys[i]-my;sxx+=dx*dx;sxy+=dx*dy;syy+=dy*dy;}
+ const b=sxx>1e-12?sxy/sxx:0,a=my-b*mx;let sse=0;for(let i=0;i<n;i++){const e=ys[i]-a-b*xs[i];sse+=e*e;}
+ return{n,mx,my,sxx,sxy,syy,a,b,sse,r2:syy>1e-12?1-sse/syy:0};}
+window.__ols=ols;
+
+/* ---------- fon: nuqtalar buluti va regressiya chizig‘i ---------- */
+const cv=$('#bg'),cx=cv.getContext('2d'),eqEl=$('#bgeq');
+let W=0,H=0,dpr=1,vg=null,mx=-9e3,my=-9e3,tick=0;
+const rnd=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const NB=30;let P=[];
+for(let k=0;k<NB;k++)P.push({u:rnd(k+1),v:.5,tu:(k+.5)/NB*.9+.05+(rnd(k+200)-.5)*.02,tv:.5,n:rnd(k+50)*2-1,ph:rnd(k+90)*6.28,a:1,add:false,hv:0});
+const LAY=[[.6,.18,.09],[.35,.3,.13],[.7,.12,.08],[.5,.25,.1],[-.5,.8,.1],[.62,.16,.06],[.55,.22,.04],[.3,.35,.16],[.65,.15,.05],[.1,.5,.2],[.5,.25,.07],[.4,.3,.12],[.7,.14,.06]];
+const pad=()=>Math.max(48,Math.min(W,H)*.08);
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+ vg=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.62);vg.addColorStop(0,'rgba(17,20,24,.8)');vg.addColorStop(.55,'rgba(17,20,24,.56)');vg.addColorStop(1,'rgba(17,20,24,.05)');}
+function layout(i){const [s,c,nz]=LAY[i%LAY.length];
+ P.forEach(p=>{if(p.add){p.dying=true;return;}p.tv=Math.max(.04,Math.min(.96,c+s*p.tu+nz*p.n));if(rm){p.u=p.tu;p.v=p.tv;}});}
+function step(t){tick++;
+ const pd=pad(),w=W-2*pd,h=H-2*pd;
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.globalAlpha=1;cx.fillStyle='#111418';cx.fillRect(0,0,W,H);
+ /* koordinata to‘ri */
+ cx.lineWidth=1;
+ for(let x=pd%40;x<W;x+=40){cx.strokeStyle='rgba(242,239,232,.04)';cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+ for(let y=pd%40;y<H;y+=40){cx.strokeStyle='rgba(242,239,232,.04)';cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
+ for(let x=pd%200;x<W;x+=200){cx.strokeStyle='rgba(242,239,232,.08)';cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+ for(let y=pd%200;y<H;y+=200){cx.strokeStyle='rgba(242,239,232,.08)';cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
+ cx.strokeStyle='rgba(242,239,232,.2)';cx.beginPath();cx.moveTo(pd,pd*.5);cx.lineTo(pd,H-pd);cx.lineTo(W-pd*.5,H-pd);cx.stroke();
+ /* nuqtalarni yangilash */
+ const mu=(mx-pd)/w,mv=(H-pd-my)/h;let hov=null,best=1e9;
+ for(const p of P){const d=Math.hypot(mx-(pd+p.u*w),my-(H-pd-p.v*h));if(d<best){best=d;hov=p;}}
+ if(best>110)hov=null;
+ for(const p of P){const pulled=p===hov&&!p.dying;
+  const tu=pulled?mu:p.tu,tv=pulled?mv:p.tv,k=rm?1:(pulled?.14:.06);
+  p.u+=(tu-p.u)*k;p.v+=(tv-p.v)*k;p.hv+=((pulled?1:0)-p.hv)*.15;if(p.dying)p.a-=rm?1:.03;}
+ P=P.filter(p=>p.a>0);
+ const live=P.filter(p=>!p.dying);
+ const o=ols(live.map(p=>p.u),live.map(p=>p.v));
+ const X=u=>pd+u*w,Y=v=>H-pd-v*h;
+ /* qoldiqlar */
+ cx.strokeStyle='rgba(251,113,133,.28)';cx.lineWidth=1;
+ for(const p of live){cx.beginPath();cx.moveTo(X(p.u),Y(p.v));cx.lineTo(X(p.u),Y(o.a+o.b*p.u));cx.stroke();}
+ /* chiziq */
+ cx.strokeStyle='rgba(94,234,212,.8)';cx.lineWidth=2;cx.beginPath();cx.moveTo(X(0),Y(o.a));cx.lineTo(X(1),Y(o.a+o.b));cx.stroke();
+ /* nuqtalar */
+ for(const p of P){const wb=rm?0:Math.sin(t/900+p.ph)*.004,x=X(p.u+wb),y=Y(p.v+wb*.6);
+  cx.globalAlpha=Math.min(1,p.a)*(.5+.5*p.hv);cx.fillStyle=p.hv>.3?'#FFB020':'#F2EFE8';cx.beginPath();cx.arc(x,y,3.2+3*p.hv,0,6.29);cx.fill();}
+ cx.globalAlpha=1;cx.fillStyle=vg;cx.fillRect(0,0,W,H);
+ if(tick%8===0)eqEl.textContent='fon · ŷ = '+f(o.a)+' + '+f(o.b)+'x · R² = '+f(o.r2);}
+function loop(t){step(t);if(!rm)requestAnimationFrame(loop);}
+size();addEventListener('resize',()=>{size();if(rm)step(0);});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX;my=e.clientY;}});
+document.addEventListener('pointerleave',()=>{mx=my=-9e3;});
+layout(0);requestAnimationFrame(loop);
+window.__bg=()=>({n:P.length,live:P.filter(p=>!p.dying).length});
+
+/* ---------- vaqt qatori ko‘rinishidagi progress ---------- */
+const ts=$('#ts');const SY=Array.from({length:N},(_,i)=>20-i*(14/(N-1))+Math.sin(i*1.7)*3);
+const px=i=>i/(N-1)*100,py=i=>SY[i];
+ts.innerHTML=`<svg viewBox="0 0 100 24" preserveAspectRatio="none"><polyline id="ts0" points="${SY.map((_,i)=>px(i)+','+py(i)).join(' ')}" fill="none" stroke="rgba(242,239,232,.22)" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><polyline id="ts1" points="" fill="none" stroke="#5EEAD4" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg><i id="tsd"></i>`;
+const ts1=$('#ts1'),tsd=$('#tsd');
+
+/* ---------- ish zanjiri chizig‘i ---------- */
+const STG=['nazariya','model','ma’lumot','baholash','tekshirish','talqin'];
+const chain=$('#chain');chain.innerHTML=STG.map((s,i)=>`<b>${s}</b>`).join('<span>→</span>');
+const CB=[...chain.querySelectorAll('b')];
+
+/* ---------- navigatsiya ---------- */
+let cur=-1;
+const dots=$('#dots');dots.innerHTML=S.map((_,i)=>`<button aria-label="${i+1}-slayd"></button>`).join('');
+const D=[...dots.children];D.forEach((b,i)=>b.onclick=()=>go(i));
+S.forEach((s,i)=>s.dataset.n=(i+1)+' / '+N);
+const enter={};
+function go(i,init){i=Math.max(0,Math.min(N-1,i));if(i===cur)return;cur=i;
+ S.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('out',k<i);s.setAttribute('aria-hidden',k!==i);s.inert=k!==i;});
+ D.forEach((b,k)=>b.setAttribute('aria-current',k===i));
+ $('#cnt').textContent=`${i+1} / ${N}`;
+ $('#nt').textContent=S[i].dataset.note||'';$('#ntr').textContent=S[i].dataset.tr||'';
+ const st=(S[i].dataset.stage||'').split(',').filter(Boolean).map(Number);CB.forEach((b,k)=>b.classList.toggle('on',st.includes(k)));
+ ts1.setAttribute('points',SY.slice(0,i+1).map((_,k)=>px(k)+','+py(k)).join(' '));tsd.style.left=px(i)+'%';tsd.style.top=(py(i)/24*100)+'%';
+ layout(i);
+ try{history.replaceState(null,'','#slayd-'+(i+1));}catch(e){}
+ S[i].scrollTop=0;enter[i]?.();}
+const nx=()=>go(cur+1),pv=()=>go(cur-1);
+$('#nx').onclick=nx;$('#pv').onclick=pv;
+$$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$$('[data-nx]').forEach(b=>b.onclick=nx);
+const nb=$('#nb'),notes=$('#notes');
+const tn=()=>{const on=notes.classList.toggle('on');nb.setAttribute('aria-pressed',on);};nb.onclick=tn;
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};$('#fb').onclick=fs;
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if(e.target.closest&&e.target.closest('.pt'))return;
+ if(['ArrowRight','PageDown',' ','Enter'].includes(k)&&!(k==='Enter'&&e.target.closest('button'))&&!(k===' '&&e.target.closest('button'))){e.preventDefault();nx();}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();pv();}
+ else if(k==='Home')go(0);else if(k==='End')go(N-1);
+ else if(k==='n'||k==='N')tn();else if(k==='f'||k==='F')fs();});
+let sx=null,sy=0;
+addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});
+addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+ if(e.pointerType!=='mouse'&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?nx():pv();return;}
+ if(Math.abs(dx)<6&&Math.abs(dy)<6&&!e.target.closest('button,a,svg,table,.fig,.sol,.flow,#notes,.ctrl,.top,.chain')){
+  const pd=pad(),u=(e.clientX-pd)/(W-2*pd),v=(H-pd-e.clientY)/(H-2*pd);
+  const live=P.filter(p=>p.add&&!p.dying);if(live.length>=40){live[0].dying=true;}
+  P.push({u,v,tu:u,tv:v,n:0,ph:rnd(P.length+7)*6.28,a:1,add:true,hv:0});if(rm)step(0);}});
+
+/* ---------- 3: zanjir ---------- */
+const CH=[['nazariya','Iqtisodiy qonuniyat. Masalan: daromad oshsa, iste’mol ham oshadi.'],
+['model','Nazariya formulaga aylanadi: y = β₀ + β₁x + ε.'],
+['ma’lumot','Kuzatuvlar yig‘iladi: fazoviy, vaqtli qator yoki panel.'],
+['baholash','Ma’lumotdan b₀ va b₁ hisoblab topiladi (EKKU).'],
+['tekshirish','Taxminlar va ahamiyatlilik tekshiriladi (R², t, F).'],
+['talqin','Raqam iqtisodiy ma’noga aylanadi va qaror uchun ishlatiladi.']];
+const chn=$('#chn'),chd=$('#chd');
+chn.innerHTML=CH.map((c,i)=>`<button class="node" aria-pressed="false"><b>${i+1}</b>${c[0]}</button>`).join('');
+const NB2=[...chn.children];
+function pc(i){NB2.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));chd.innerHTML=`<div class="bodyx"><p class="lb">${i+1}-halqa · ${CH[i][0]}</p><p>${CH[i][1]}</p></div>`;}
+NB2.forEach((b,i)=>b.onclick=()=>pc(i));pc(0);
+$('#chp').innerHTML=CH.map((c,i)=>`<div><b>${i+1}. ${c[0]}</b><span>${c[1]}</span></div>`).join('');
+
+/* ---------- 4: belgilar ---------- */
+const TK={y:['y — natija','Tushuntirmoqchi bo‘lgan ko‘rsatkich.','Misol: sotuv hajmi'],
+x:['x — omil','Natijaga ta’sir qiladi deb o‘ylagan ko‘rsatkichimiz.','Misol: reklama xarajati'],
+b0:['β₀ — erkin had','x nolga teng bo‘lganda y ning o‘rtacha qiymati.','Misol: reklamasiz sotuv'],
+b1:['β₁ — qiyalik','x bir birlikka oshsa, y o‘rtacha qancha o‘zgaradi.','Misol: +1 mln reklama → sotuv qanchaga oshadi'],
+e:['ε — tasodifiy xato','x bilan tushuntirib bo‘lmaydigan hamma narsa.','Misol: mavsum, raqobatchi aksiyasi, tasodif']};
+const tkb=$$('.tok'),tkd=$('#tkd');
+function tk(k){tkb.forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));tkd.innerHTML=`<div class="bodyx"><p class="lb">Belgi</p><h3>${TK[k][0]}</h3><p>${TK[k][1]}</p><p style="color:var(--soft)">${TK[k][2]}</p></div>`;}
+tkb.forEach(b=>b.onclick=()=>tk(b.dataset.k));tk('y');
+$('#tkp').innerHTML=Object.values(TK).map(m=>`<div><b>${m[0]}</b><span>${m[1]} ${m[2]}</span></div>`).join('');
+
+/* ---------- 5: taxminlar ---------- */
+const who=$$('.who');who.forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+$('#allt').onclick=()=>{const all=who.every(t=>t.classList.contains('open'));who.forEach(t=>t.classList.toggle('open',!all));$('#allt').textContent=all?'Hammasini ochish':'Hammasini yopish';};
+
+/* ---------- 6: sudraladigan nuqtalar ---------- */
+const X0=[1,2,3,4,5,6,7,8],Y0=[11,15,16,20,24,25,27,34];
+let xs=X0.slice(),ys=Y0.slice(),resid=false;
+const svgp=$('#plot'),SVGNS='http://www.w3.org/2000/svg';
+const L=46,R=14,T=12,B=38,PW=600-L-R,PH=380-T-B,XM=9,YM=40;
+const sx2=x=>L+x/XM*PW,sy2=y=>T+PH-y/YM*PH;
+let g='';
+for(let x=0;x<=XM;x++)g+=`<line x1="${sx2(x)}" x2="${sx2(x)}" y1="${T}" y2="${T+PH}" stroke="rgba(242,239,232,${x?.07:.3})"/><text x="${sx2(x)}" y="${T+PH+16}" text-anchor="middle">${x}</text>`;
+for(let y=0;y<=YM;y+=10)g+=`<line x1="${L}" x2="${L+PW}" y1="${sy2(y)}" y2="${sy2(y)}" stroke="rgba(242,239,232,${y?.07:.3})"/><text x="${L-8}" y="${sy2(y)+4}" text-anchor="end">${y}</text>`;
+g+=`<text x="${L+PW}" y="${T+PH+32}" text-anchor="end">x — reklama</text><text x="${L+6}" y="${T+10}">y — sotuv</text><g id="rl"></g><line id="rg0" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round"/><g id="pts"></g>`;
+svgp.innerHTML=g;
+const rl=$('#rl'),rg0=$('#rg0'),pts=$('#pts');
+pts.innerHTML=X0.map((_,i)=>`<g class="pt" tabindex="0" data-i="${i}" role="slider" aria-label="${i+1}-nuqta"><circle r="18" fill="transparent"/><circle class="v" r="7"/></g>`).join('');
+const PG=[...pts.children];
+function draw6(){const o=ols(xs,ys);
+ PG.forEach((g2,i)=>g2.setAttribute('transform',`translate(${sx2(xs[i])},${sy2(ys[i])})`));
+ const y1=o.a,y2=o.a+o.b*XM;rg0.setAttribute('x1',sx2(0));rg0.setAttribute('y1',sy2(y1));rg0.setAttribute('x2',sx2(XM));rg0.setAttribute('y2',sy2(y2));
+ rl.innerHTML=xs.map((x,i)=>`<line x1="${sx2(x)}" x2="${sx2(x)}" y1="${sy2(ys[i])}" y2="${sy2(o.a+o.b*x)}" stroke="#FB7185" stroke-width="2" stroke-dasharray="4 3"/>`).join('');rl.style.display=resid?'':'none';
+ $('#eq').innerHTML=`ŷ = ${f(o.a)} ${o.b<0?'−':'+'} ${f(Math.abs(o.b))}x`;
+ $('#r2v').textContent=f(o.r2,3);$('#r2b').style.width=Math.max(0,Math.min(1,o.r2))*100+'%';
+ $('#sev').textContent=f(o.sse);$('#seb').style.width=Math.min(1,o.sse/390)*100+'%';
+ return o;}
+function mv6(i,x,y){xs[i]=Math.max(.2,Math.min(XM-.2,x));ys[i]=Math.max(1,Math.min(YM-1,y));draw6();}
+PG.forEach((g2,i)=>{
+ g2.addEventListener('pointerdown',e=>{g2.setPointerCapture(e.pointerId);g2.dataset.d='1';e.stopPropagation();});
+ g2.addEventListener('pointermove',e=>{if(!g2.dataset.d)return;const m=svgp.getScreenCTM().inverse(),pt=svgp.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m);
+  mv6(i,(q.x-L)/PW*XM,(T+PH-q.y)/PH*YM);});
+ const up=()=>{delete g2.dataset.d;};g2.addEventListener('pointerup',up);g2.addEventListener('pointercancel',up);
+ g2.addEventListener('keydown',e=>{const k=e.key,dx={ArrowLeft:-.25,ArrowRight:.25}[k]||0,dy={ArrowUp:.5,ArrowDown:-.5}[k]||0;
+  if(dx||dy){e.preventDefault();e.stopPropagation();mv6(i,xs[i]+dx,ys[i]+dy);}});});
+$('#rt').onclick=()=>{resid=!resid;$('#rt').setAttribute('aria-pressed',resid);draw6();};
+const reset6=()=>{xs=X0.slice();ys=Y0.slice();draw6();};
+$('#rs').onclick=reset6;draw6();
+window.__plot=()=>({xs:xs.slice(),ys:ys.slice(),o:ols(xs,ys)});
+window.__move=(i,x,y)=>mv6(i,x,y);
+
+/* ---------- 7: jadval talqini ---------- */
+const TB=[['Koeffitsiyent','b','b₁ = 3,00','Reklama 1 mln so‘mga oshsa, sotuv o‘rtacha 3 mln so‘mga oshadi. 95% ishonch oralig‘i: [2,47; 3,53].'],
+['R²','r','R² = 0,969','Sotuv o‘zgarishining 96,9% i reklama bilan tushuntiriladi, qolgan 3,1% — boshqa omillar.'],
+['Ahamiyatlilik','s','|t| = 13,75 > 2,447','Kritik qiymatdan katta (5%, 6 erkinlik darajasi): b₁ ahamiyatli. F = 189 > 5,99: model umuman ahamiyatli. p < 0,05 — natija tasodif emas.']];
+const tbb=$$('#tb button'),tbd=$('#tbd');
+function tb(i){tbb.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$$('#rg [data-h]').forEach(c=>c.classList.toggle('h',c.dataset.h===TB[i][1]));
+ tbd.innerHTML=`<div class="bodyx"><p class="lb">${TB[i][0]}</p>${i===1?'<p class="big" id="r2n">0,000</p>':`<h3>${TB[i][2]}</h3>`}<p>${TB[i][3]}</p></div>`;if(i===1)count(+0.969);}
+function count(to){const el=$('#r2n');if(!el)return;if(rm){el.textContent=f(to,3);return;}const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/1200);el.textContent=f(to*(1-(1-k)**3),3);if(k<1&&document.body.contains(el))requestAnimationFrame(st);};requestAnimationFrame(st);}
+tbb.forEach((b,i)=>b.onclick=()=>tb(i));
+$('#tbp').innerHTML=TB.map(m=>`<div><b>${m[0]}: ${m[2]}</b><span>${m[3]}</span></div>`).join('');
+enter[6]=()=>tb(0);tb(0);
+
+/* ---------- 8: hisoblash jadvali ---------- */
+{const o=ols(X0,Y0);let h='<thead><tr><th>Oy</th><th>x</th><th>y</th><th>x − x̄</th><th>y − ȳ</th><th>(x−x̄)(y−ȳ)</th><th>(x−x̄)²</th></tr></thead><tbody>',sp=0,sq=0;
+ X0.forEach((x,i)=>{const dx=x-o.mx,dy=Y0[i]-o.my;sp+=dx*dy;sq+=dx*dx;h+=`<tr><td>${i+1}</td><td>${x}</td><td>${Y0[i]}</td><td>${f(dx,1)}</td><td>${f(dy,1)}</td><td>${f(dx*dy)}</td><td>${f(dx*dx)}</td></tr>`;});
+ h+=`<tr class="sm"><td>Σ</td><td>${X0.reduce((a,b)=>a+b)}</td><td>${Y0.reduce((a,b)=>a+b)}</td><td>0</td><td>0</td><td>${f(sp)}</td><td>${f(sq)}</td></tr></tbody>`;$('#ct').innerHTML=h;}
+
+/* ---------- 10: buzilgan taxmin → oqibat → davo ---------- */
+const PM=[['Bir xil tarqoqlik buzilsa','3-taxmin','Standart xatolar noto‘g‘ri chiqadi, t-testlar aldaydi','Uayt testi bilan tekshirish; mustahkam standart xatolar yoki y ni logarifmlash'],
+['Xatolar bog‘liq bo‘lsa','4-taxmin','p-qiymat haddan tashqari kichik chiqadi, natijaga ortiqcha ishonamiz','Darbin–Uotson testi; lagli o‘zgaruvchi qo‘shish yoki Nyui–Uest xatolari'],
+['Omillar o‘zaro bog‘liq bo‘lsa','5-taxmin','Koeffitsiyentlar beqaror, standart xatolar katta','VIF bilan aniqlash; takrorlanuvchi omilni olib tashlash'],
+['Muhim omil tushib qolsa','2-taxmin','b siljiydi: baho noto‘g‘ri bo‘ladi','Nazariyaga tayanib, tushib qolgan omilni modelga qo‘shish'],
+['Bog‘liqlik chiziqli bo‘lmasa','1-taxmin','Chiziq nuqtalarga mos kelmaydi, prognoz xato','Logarifm yoki kvadrat had kiritish']];
+const pb=$('#pb'),fl=$('#fl');
+pb.innerHTML=PM.map((m,i)=>`<button aria-pressed="false"><i>${m[1]}</i>${m[0]}</button>`).join('');
+const PB=[...pb.children];
+function ps(i){PB.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const m=PM[i];
+ fl.innerHTML=`<div class="a"><div class="bodyx"><small>Buzilgan taxmin (5-slayd)</small>${m[0]} — ${m[1]}</div></div><div class="b"><div class="bodyx"><small>Oqibat</small>${m[2]}</div></div><div class="c"><div class="bodyx"><small>Davo (taklif)</small>${m[3]}</div></div>`;}
+PB.forEach((b,i)=>b.onclick=()=>ps(i));ps(0);
+$('#pp').innerHTML=PM.map(m=>`<div><b>${m[0]} (${m[1]})</b><span>Oqibat: ${m[2]}. Davo: ${m[3]}.</span></div>`).join('');
+
+/* chop etish: ochiq va boshlang‘ich holat */
+addEventListener('beforeprint',()=>{reset6();resid=true;draw6();who.forEach(t=>t.classList.add('open'));});
+
+/* boshlash */
+const hs=/^#slayd-(\d+)$/.exec(location.hash);go(hs?(+hs[1]-1):0,true);
+addEventListener('hashchange',()=>{const m=/^#slayd-(\d+)$/.exec(location.hash);if(m)go(+m[1]-1);});
+}
+</script>
+</body>
+</html>
